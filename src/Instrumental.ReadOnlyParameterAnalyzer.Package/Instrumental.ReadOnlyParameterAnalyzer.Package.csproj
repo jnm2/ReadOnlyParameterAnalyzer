@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <None Include="build\Instrumental.Annotations.ReadOnlyAttribute.g.cs" Pack="true" PackagePath="build" />
-    <None Update="build\Instrumental.ReadOnlyParameterAnalyzer.targets" Pack="true" PackagePath="build" />
+    <None Update="build\Instrumental.ReadOnlyParameterAnalyzer.targets" Pack="true" PackagePath="build\Instrumental.ReadOnlyParameterAnalyzer.targets" />
   </ItemGroup>
 
   <Target Name="_AddAnalyzersToOutput">
