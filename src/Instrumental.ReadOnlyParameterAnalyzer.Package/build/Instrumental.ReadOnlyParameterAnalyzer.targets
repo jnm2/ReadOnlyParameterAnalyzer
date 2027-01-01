@@ -8,4 +8,12 @@
     <Compile Include="$(MSBuildThisFileDirectory)Instrumental.Annotations.ReadOnlyAttribute.g.cs" Visible="false" />
   </ItemGroup>
 
+  <!-- If the .NET SDK is too old for every build of the analyzer in this package, it ignores all of them without a warning. -->
+  <Target Name="WarnIfReadOnlyParameterAnalyzerIsMissing" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(DesignTimeBuild)' != 'true'">
+    <Warning
+      Condition="'@(Analyzer->WithMetadataValue('Filename', 'Instrumental.ReadOnlyParameterAnalyzer.BuildTime'))' == ''"
+      Code="IRP1001"
+      Text="Parameters with [ReadOnly] are not checked, because the compiler cannot load any analyzer in the package Instrumental.ReadOnlyParameterAnalyzer. A newer version of the .NET SDK is needed." />
+  </Target>
+
 </Project>
