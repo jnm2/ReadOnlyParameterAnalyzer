@@ -19,24 +19,24 @@
     <PackageTags>Roslyn analyzer readonly parameter primary constructor modifier keyword attribute</PackageTags>
     <DevelopmentDependency>true</DevelopmentDependency>
 
-    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AddAnalyzersToOutput</TargetsForTfmSpecificContentInPackage>
+    <!-- This target adds the DLLs of the referenced projects to the package. -->
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);ResolveProjectReferences</TargetsForTfmSpecificContentInPackage>
+    <!-- Since SDK 11, this is the default. -->
+    <BuildProjectReferences Condition="'$(NoBuild)' == 'true'">false</BuildProjectReferences>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.BuildTime\Instrumental.ReadOnlyParameterAnalyzer.BuildTime.csproj" />
-    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.Ide\Instrumental.ReadOnlyParameterAnalyzer.Ide.csproj" />
+    <!-- build\RoslynTargetFrameworks.props explains why there are two builds. The .NET SDK picks one of them by the name of the folder. -->
+    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.BuildTime\Instrumental.ReadOnlyParameterAnalyzer.BuildTime.csproj" SetTargetFramework="TargetFramework=netstandard2.0-roslyn5.0" PackagePath="analyzers/dotnet/roslyn5.0/cs" />
+    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.Ide\Instrumental.ReadOnlyParameterAnalyzer.Ide.csproj" SetTargetFramework="TargetFramework=netstandard2.0-roslyn5.0" PackagePath="analyzers/dotnet/roslyn5.0/cs" />
+    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.BuildTime\Instrumental.ReadOnlyParameterAnalyzer.BuildTime.csproj" SetTargetFramework="TargetFramework=netstandard2.0-roslyn5.12" PackagePath="analyzers/dotnet/roslyn5.12/cs" />
+    <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.Ide\Instrumental.ReadOnlyParameterAnalyzer.Ide.csproj" SetTargetFramework="TargetFramework=netstandard2.0-roslyn5.12" PackagePath="analyzers/dotnet/roslyn5.12/cs" />
+    <ProjectReference Update="@(ProjectReference)" ReferenceOutputAssembly="false" OutputItemType="TfmSpecificPackageFile" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="build\Instrumental.Annotations.ReadOnlyAttribute.g.cs" Pack="true" PackagePath="build" />
     <None Update="build\Instrumental.ReadOnlyParameterAnalyzer.targets" Pack="true" PackagePath="build\Instrumental.ReadOnlyParameterAnalyzer.targets" />
   </ItemGroup>
-
-  <Target Name="_AddAnalyzersToOutput">
-    <ItemGroup>
-      <TfmSpecificPackageFile Include="$(OutputPath)\Instrumental.ReadOnlyParameterAnalyzer.BuildTime.dll" PackagePath="analyzers/dotnet/cs" />
-      <TfmSpecificPackageFile Include="$(OutputPath)\Instrumental.ReadOnlyParameterAnalyzer.Ide.dll" PackagePath="analyzers/dotnet/cs" />
-    </ItemGroup>
-  </Target>
 
 </Project>

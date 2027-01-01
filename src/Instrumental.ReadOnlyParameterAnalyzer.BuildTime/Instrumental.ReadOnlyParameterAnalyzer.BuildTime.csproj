@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\..\build\RoslynTargetFrameworks.props" />
+
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0-roslyn5.0;netstandard2.0-roslyn5.12</TargetFrameworks>
     <RootNamespace>Instrumental.ReadOnlyParameterAnalyzer</RootNamespace>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsPackable>false</IsPackable>
@@ -12,12 +14,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" PrivateAssets="all" />
-    <!--
-      This version decides which SDKs can use the analyzer, because a compiler only loads analyzers that were built against its
-      own version or an older one. It is the version in the oldest SDK that Microsoft supports, which is 10.0.1xx until
-      November 2028. See https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs#lifecycle.
-    -->
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
   </ItemGroup>
 
   <ItemGroup>
