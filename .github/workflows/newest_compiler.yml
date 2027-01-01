@@ -1,0 +1,25 @@
+name: Newest compiler
+
+# This finds out whether the analyzer works with a new release of the compiler, even if nothing has changed here.
+on:
+  schedule:
+    - cron: '0 12 * * 1' # Every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest # The tests target .NET Framework.
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find the newest release of the compiler
+        id: compiler
+        run: |
+          $search = dotnet package search packageid:Microsoft.CodeAnalysis.CSharp.Workspaces --format json | ConvertFrom-Json
+          $version = $search.searchResult.packages.latestVersion
+          if (!$version) { throw 'The search found no release.' }
+          "The newest release is $version."
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - run: dotnet test --configuration Release -p:CompilerVersion=${{ steps.compiler.outputs.version }}
