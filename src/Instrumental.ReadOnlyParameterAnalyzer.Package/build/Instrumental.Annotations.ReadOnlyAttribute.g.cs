@@ -50,7 +50,7 @@ namespace Instrumental.Annotations
     /// </list>
     /// </item>
     /// <item>
-    /// If the type of the parameter is an inline array, it must not be cast to <see cref="Span{T}"/>, and this entire
+    /// If the type of the parameter is an inline array, it must not be cast to <c>Span&lt;T&gt;</c>, and this entire
     /// list of rules also applies recursively to its elements and to the iteration variable of a <c>foreach</c> loop
     /// over the inline array.
     /// <list type="bullet">
