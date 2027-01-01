@@ -13,6 +13,8 @@ jobs:
     runs-on: windows-latest # The tests target .NET Framework.
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # This fetches the git tags, which the version is based on.
       # This builds the whole solution. On its own, `dotnet test` would skip the package project.
       - run: dotnet build --configuration Release
       - run: dotnet test --configuration Release --no-build
