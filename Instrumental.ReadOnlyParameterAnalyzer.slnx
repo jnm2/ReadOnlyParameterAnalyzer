@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="build/CheckPackage.ps1" />
     <File Path="build/RoslynTargetFrameworks.props" />
     <File Path="build/Version.targets" />
     <File Path="Directory.Build.props" />
