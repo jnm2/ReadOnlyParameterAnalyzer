@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
+    <File Path="docs/final-state.md" />
+    <File Path="docs/principles.md" />
     <File Path="global.json" />
     <File Path="README.md" />
     <File Path="WIP.md" />
