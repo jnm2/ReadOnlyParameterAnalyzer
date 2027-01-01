@@ -1,11 +1,24 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\..\build\RoslynTargetFrameworks.props" />
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net472</TargetFramework>
+
+    <!--
+      In this project, the name says which compiler the tests run with. 5.0, 5.9 and 5.12 are the compilers in the supported
+      SDKs, and 5.13 is the newest one. To use only one compiler, run for example `dotnet test -p:CompilerVersion=5.13`.
+    -->
+    <TargetFrameworks>net472-roslyn5.0;net472-roslyn5.9;net472-roslyn5.12;net472-roslyn5.13</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CompilerVersion)' != ''">net472-roslyn$(CompilerVersion)</TargetFrameworks>
+
+    <!-- This is the build of the analyzer that the .NET SDK picks for this compiler. -->
+    <AnalyzerTargetFramework>netstandard2.0-roslyn5.0</AnalyzerTargetFramework>
+    <AnalyzerTargetFramework Condition="$(DefineConstants.Contains('ROSLYN5_12_OR_GREATER'))">netstandard2.0-roslyn5.12</AnalyzerTargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
     <PackageReference Include="TUnit" Version="1.66.27" />
@@ -14,6 +27,12 @@
   <ItemGroup>
     <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.BuildTime\Instrumental.ReadOnlyParameterAnalyzer.BuildTime.csproj" />
     <ProjectReference Include="..\Instrumental.ReadOnlyParameterAnalyzer.Ide\Instrumental.ReadOnlyParameterAnalyzer.Ide.csproj" />
+
+    <!--
+      NuGet can only choose between several builds for the same framework if one of them has the same name as the build that
+      references it. So the references name the build, and ReferenceOutputAssembly keeps NuGet from looking at them.
+    -->
+    <ProjectReference Update="@(ProjectReference)" SetTargetFramework="TargetFramework=$(AnalyzerTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="Reference" />
   </ItemGroup>
 
   <ItemGroup>

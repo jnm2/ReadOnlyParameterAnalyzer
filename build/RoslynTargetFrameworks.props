@@ -1,0 +1,27 @@
+<Project>
+
+  <!--
+    The projects that import this file are built once for each version of Roslyn in their TargetFrameworks. The package contains
+    every build of the analyzer, and the .NET SDK uses the newest one that its compiler can load. A compiler can't load an
+    analyzer that was built against a newer version of Roslyn than its own.
+
+    - Roslyn 5.0 is in the oldest supported SDK, which is 10.0.1xx, so every supported SDK can load this build. It covers C# 14.
+    - Roslyn 5.12 is in SDK 11.0.100, which introduced C# 15. Roslyn 5.0 has no API for the unions in this version.
+
+    The supported SDKs are listed on https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs#lifecycle.
+    To add a build for another version of Roslyn, search for "roslyn5.12" and add the new name in the same places.
+
+    These names are only aliases, so the properties below have to say which framework they stand for. This is described on
+    https://learn.microsoft.com/dotnet/standard/frameworks#targetframework-values-are-aliases.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <RoslynVersion>$(TargetFramework.Split('-')[1].Replace('roslyn', ''))</RoslynVersion>
+    <TargetFrameworkIdentifier>$([MSBuild]::GetTargetFrameworkIdentifier($(TargetFramework.Split('-')[0])))</TargetFrameworkIdentifier>
+    <TargetFrameworkVersion>v$([MSBuild]::GetTargetFrameworkVersion($(TargetFramework.Split('-')[0])))</TargetFrameworkVersion>
+    <TargetFrameworkMoniker>$(TargetFrameworkIdentifier),Version=$(TargetFrameworkVersion)</TargetFrameworkMoniker>
+
+    <!-- Use this symbol where the code has to differ between the builds. -->
+    <DefineConstants Condition="$([MSBuild]::VersionGreaterThanOrEquals($(RoslynVersion), 5.12))">$(DefineConstants);ROSLYN5_12_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+</Project>
