@@ -2,9 +2,9 @@
 
 ## A `[ReadOnly]` parameter behaves like a `readonly` field
 
-If the compiler rejects something for a `readonly` field, the analyzer reports it for the parameter. If the compiler allows it, so does the analyzer. Where the compiler would silently work on a copy of the field, the code has to make that copy itself, because the analyzer can't change what is compiled.
+If C# doesn't allow something for a `readonly` field, the analyzer reports it for the parameter. If C# allows it, so does the analyzer. Where C# would silently work on a copy of the field, the code has to make that copy itself, because the analyzer can't change what is compiled.
 
-What the compiler does decides what is right, and not the C# standard or anyone's intuition. Every rule is tested against a real `readonly` field, in every supported version of C#.
+The C# specification decides what is right, and the newest released compiler helps to understand how it plays out. Every rule is tested against a real `readonly` field, in every supported version of C#.
 
 ### Structs inside the parameter are readonly too, but objects it refers to are not
 
@@ -25,6 +25,10 @@ A member of a struct could change it unless the member is `readonly`. The same i
 After a fix, the code does what it would do with a `readonly` field. Each access gets its own fresh copy of the whole parameter, and losing a change to the parameter is never a reason to withhold a fix. A writable reference becomes a readonly one where that compiles, such as `ref readonly` or `ReadOnlySpan<T>`. A plain write such as `p = 5` has no fix, because a `readonly` field would reject it too.
 
 A copy is never made with a cast. It's a pattern variable in any `bool` expression, otherwise a local in front of the statement, and otherwise a `switch` expression. If none of these compiles, as in an expression tree, there is no fix. Its name contains "Copy".
+
+## A compiler that deviates from the specification only matters if the parameter could be changed
+
+If a compiler deviates from the specification, or an older compiler from a newer one, the analyzer usually doesn't follow it. There is one exception: if this leaves a hole through which code could change the parameter without a report, the analyzer and its fixes play it safe for that compiler.
 
 ## Every difference from a `readonly` field is listed with its reason
 
@@ -57,12 +61,8 @@ A change to a rule updates the readme, the comment on the attribute and this fil
 
 Accuracy comes first, then clarity, then length. Each rule is written down in one place. Tests may be long, but it has to be clear what each one checks and why it expects that result.
 
-## The newest released compiler decides what is right
+## Every supported SDK can use its latest version of C#, with as few builds as possible
 
-The analyzer matches what this compiler does. If an older one behaves differently, or only has a preview of a feature, the analyzer still runs there, but it doesn't adapt to it. It never checks the version of the compiler while it runs.
+The package works with every .NET SDK that Microsoft currently supports, and all principles apply to the latest released version of C# in each of them. Only this decides how many builds the package contains. The SDK picks the build, so the analyzer never checks the version of the compiler while it runs.
 
-## Every supported SDK can use its latest version of C#
-
-The package works with every .NET SDK that Microsoft currently supports, and all principles apply to the latest released version of C# in each of them. One build for the oldest of these SDKs is enough for most of this. Another build is only added if a newer SDK needs it for its latest version of C#, and never for each version of the compiler.
-
-The tests run with the oldest and the newest supported compiler.
+The code is the same in all builds wherever possible. Where it has to differ, it uses `#if` with a symbol such as `ROSLYN5_12_OR_GREATER`. If a compiler leaves a hole, the build that it loads closes it, even if other compilers load this build too. Tests compare how the builds behave with these compilers.

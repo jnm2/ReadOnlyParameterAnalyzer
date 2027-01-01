@@ -4,7 +4,8 @@ The analyzer and this repository follow the [principles](principles.md). This fi
 
 ## The analyzer
 
-- **It matches a `readonly` field.** The newest released compiler compiles the same snippets with a parameter and with a real `readonly` field, for every version of C# from 7.3 to the latest in which they are valid. If the compiler rejects the field, the parameter is reported. Otherwise both are run and compared. The results only differ where the principles list a difference. Adding one to that list is not a way to make a test pass.
+- **It matches a `readonly` field.** The specification says what to expect. The newest released compiler shows how it plays out, by compiling the same snippets with a parameter and with a real `readonly` field, and running them if it accepts them. This is done for every version of C# from 7.3 to the latest in which they are valid. Every result that differs is explained, either by the list of differences in the principles or by a compiler that deviates from the specification. Adding an explanation is not a way to make a test pass.
+- **No supported compiler leaves a hole.** The same snippets are compiled with the compiler of every supported SDK, in Debug and in Release. The compiled code never changes a parameter without a report, and it never changes one after a fix.
 - **Its fixes are complete.** For each kind of report, a test shows the fix, or why there is none. Fixed code compiles, isn't reported anymore, and does what it would do with a `readonly` field. This is checked for single fixes and for Fix All.
 - **Its package works.** It has been installed and used with every SDK that Microsoft supports, and each of them loaded the build that is meant for it.
 
