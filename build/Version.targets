@@ -15,6 +15,11 @@
          Local build        1.0.1-dev
 
        If you set Version or VersionSuffix yourself, this does nothing. -->
+  <PropertyGroup>
+    <!-- Packing without a build doesn't run GetAssemblyVersion. BeforeTargets="GenerateNuspec" would be too late for it,
+         because NuGet has already worked out the name of the package then. -->
+    <GenerateNuspecDependsOn>$(GenerateNuspecDependsOn);SetVersionFromGitTags</GenerateNuspecDependsOn>
+  </PropertyGroup>
   <Target Name="SetVersionFromGitTags" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(VersionPrefix)'">
     <!-- The 2>nul hides git's errors, so that without git or a repository the output is empty and VersionPrefix is
          used. -->
