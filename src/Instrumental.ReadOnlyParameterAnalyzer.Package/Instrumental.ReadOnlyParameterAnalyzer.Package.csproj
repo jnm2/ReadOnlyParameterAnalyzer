@@ -16,7 +16,7 @@
     <RepositoryUrl>https://github.com/jnm2/ReadOnlyParameterAnalyzer</RepositoryUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <Description>ReadOnlyParameterAnalyzer</Description>
-    <PackageReleaseNotes>Summary of changes made in this release of the package.</PackageReleaseNotes>
+    <PackageReleaseNotes>This is the first release.</PackageReleaseNotes>
     <Copyright>Copyright © 2026 Joseph N. Musser II</Copyright>
     <PackageTags>Roslyn analyzer readonly parameter primary constructor modifier keyword attribute</PackageTags>
     <DevelopmentDependency>true</DevelopmentDependency>
