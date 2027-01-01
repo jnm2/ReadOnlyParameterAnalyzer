@@ -57,10 +57,12 @@ A change to a rule updates the readme, the comment on the attribute and this fil
 
 Accuracy comes first, then clarity, then length. Each rule is written down in one place. Tests may be long, but it has to be clear what each one checks and why it expects that result.
 
-## The latest version of C# is always supported
+## The newest released compiler decides what is right
 
-All principles apply to its new features as well. If that can't be done with the API of the oldest supported compiler, the package contains a second build for newer compilers.
+The analyzer matches what this compiler does. If an older one behaves differently, or only has a preview of a feature, the analyzer still runs there, but it doesn't adapt to it. It never checks the version of the compiler while it runs.
 
-## The oldest .NET SDK that Microsoft supports is the minimum
+## Every supported SDK can use its latest version of C#
 
-The package works with that SDK and every later one. It's tested with the oldest and the newest supported compiler.
+The package works with every .NET SDK that Microsoft currently supports, and all principles apply to the latest released version of C# in each of them. One build for the oldest of these SDKs is enough for most of this. Another build is only added if a newer SDK needs it for its latest version of C#, and never for each version of the compiler.
+
+The tests run with the oldest and the newest supported compiler.
