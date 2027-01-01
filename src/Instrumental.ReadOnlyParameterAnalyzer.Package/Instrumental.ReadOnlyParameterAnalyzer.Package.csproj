@@ -9,7 +9,6 @@
 
   <PropertyGroup>
     <PackageId>Instrumental.ReadOnlyParameterAnalyzer</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
     <Authors>Joseph N. Musser II</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/jnm2/ReadOnlyParameterAnalyzer</PackageProjectUrl>
