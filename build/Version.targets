@@ -1,0 +1,82 @@
+<Project>
+  <!-- This sets the version of the package and its DLLs from the git tags, so that nobody has to change it by hand after
+       a release. VersionPrefix in Directory.Build.props is the lowest version that a build gets, so raise it when the
+       next release should be a minor or major version.
+
+       A release is a GitHub Actions run for a tag, and it gets exactly the version of that tag. Every other build gets a
+       prerelease of the next version. That is the newest tag with its patch part incremented, or the tag itself if it is
+       a prerelease or if it is on the commit that is built.
+
+       For example, the versions look like this after the release of v1.0.0:
+         Release of v1.0.1  1.0.1
+         main               1.0.1-ci.<run>
+         Pull request       1.0.1-<run>.pr.<number>
+         Other branch       1.0.1-<run>.<branch>
+         Local build        1.0.1-dev
+
+       If you set Version or VersionSuffix yourself, this does nothing. -->
+  <Target Name="SetVersionFromGitTags" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(VersionPrefix)'">
+    <!-- The 2>nul hides git's errors, so that without git or a repository the output is empty and VersionPrefix is
+         used. -->
+    <Exec Command="git tag --list v* --points-at HEAD --sort=-v:refname 2&gt;nul" WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" EchoOff="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_HeadTags" />
+    </Exec>
+    <!-- Without versionsort.suffix, git would see v1.0.0-beta.1 as newer than v1.0.0. -->
+    <Exec Command="git -c versionsort.suffix=- tag --list v* --sort=-v:refname 2&gt;nul" WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" EchoOff="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_Tags" />
+    </Exec>
+
+    <PropertyGroup>
+      <!-- The lists of tags from git are sorted newest first and separated by semicolons. -->
+      <_VersionTagPattern>(?&lt;=^|;)v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?(?=;|$)</_VersionTagPattern>
+      <_HeadTag>$([System.Text.RegularExpressions.Regex]::Match('$(_HeadTags)', '$(_VersionTagPattern)'))</_HeadTag>
+      <_LatestTag>$([System.Text.RegularExpressions.Regex]::Match('$(_Tags)', '$(_VersionTagPattern)'))</_LatestTag>
+
+      <_TagVersionPrefix>0.0.0</_TagVersionPrefix>
+      <_TagVersionPrefix Condition="'$(_LatestTag)' != ''">$([System.Text.RegularExpressions.Regex]::Replace('$(_LatestTag)', '^v(\d+)\.(\d+)\.(\d+).*$', '$1.$2.$3'))</_TagVersionPrefix>
+      <_TagVersionPrefix Condition="'$(_LatestTag)' != '' and !$(_LatestTag.Contains('-'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_LatestTag)', '^v(\d+)\.(\d+)\.(\d+).*$', '$1.$2')).$([MSBuild]::Add($([System.Text.RegularExpressions.Regex]::Replace('$(_LatestTag)', '^v\d+\.\d+\.(\d+).*$', '$1')), 1))</_TagVersionPrefix>
+      <_TagVersionPrefix Condition="'$(_HeadTag)' != ''">$([System.Text.RegularExpressions.Regex]::Replace('$(_HeadTag)', '^v(\d+)\.(\d+)\.(\d+).*$', '$1.$2.$3'))</_TagVersionPrefix>
+      <VersionPrefix Condition="$([MSBuild]::VersionGreaterThan('$(_TagVersionPrefix)', '$(VersionPrefix)'))">$(_TagVersionPrefix)</VersionPrefix>
+
+      <_IsRelease>false</_IsRelease>
+      <_IsRelease Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(GITHUB_REF_TYPE)' == 'tag'">true</_IsRelease>
+      <_PullRequest>$([System.Text.RegularExpressions.Regex]::Match('$(GITHUB_REF)', '(?&lt;=^refs/pull/)\d+'))</_PullRequest>
+      <_ShortCommit Condition="'$(GITHUB_SHA)' != ''">$(GITHUB_SHA.Substring(0, 8))</_ShortCommit>
+    </PropertyGroup>
+
+    <Error Condition="$(_IsRelease) and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(GITHUB_REF_NAME)', '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$'))"
+           Text="Tag '$(GITHUB_REF_NAME)' isn't a version like v1.2.3 or v1.2.3-beta.1" />
+
+    <PropertyGroup Condition="$(_IsRelease)">
+      <Version>$(GITHUB_REF_NAME.Substring(1))</Version>
+      <VersionPrefix>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+\.\d+\.\d+'))</VersionPrefix>
+      <InformationalVersion>$(Version)+build.$(GITHUB_RUN_NUMBER).commit.$(_ShortCommit)</InformationalVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="!$(_IsRelease) and '$(GITHUB_ACTIONS)' == 'true' and '$(_PullRequest)' != ''">
+      <Version>$(VersionPrefix)-$(GITHUB_RUN_NUMBER).pr.$(_PullRequest)</Version>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="!$(_IsRelease) and '$(GITHUB_ACTIONS)' == 'true' and '$(_PullRequest)' == '' and '$(GITHUB_REF_NAME)' == 'main'">
+      <Version>$(VersionPrefix)-ci.$(GITHUB_RUN_NUMBER)</Version>
+      <InformationalVersion>$(Version)+commit.$(_ShortCommit)</InformationalVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="!$(_IsRelease) and '$(GITHUB_ACTIONS)' == 'true' and '$(_PullRequest)' == '' and '$(GITHUB_REF_NAME)' != 'main'">
+      <Version>$(VersionPrefix)-$(GITHUB_RUN_NUMBER).$([System.Text.RegularExpressions.Regex]::Replace('$(GITHUB_REF_NAME)', '[^a-zA-Z0-9]+', '-'))</Version>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(GITHUB_ACTIONS)' != 'true'">
+      <Version>$(VersionPrefix)-dev</Version>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <!-- NuGet has already copied the old version when this target runs. -->
+      <PackageVersion>$(Version)</PackageVersion>
+      <FileVersion Condition="'$(GITHUB_ACTIONS)' == 'true'">$(VersionPrefix).$(GITHUB_RUN_NUMBER)</FileVersion>
+      <!-- The versions above already include the commit where it's wanted, so the SDK shouldn't add it again. -->
+      <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    </PropertyGroup>
+  </Target>
+</Project>
