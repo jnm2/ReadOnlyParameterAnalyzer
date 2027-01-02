@@ -25,6 +25,32 @@ public class AssignmentTests : Framework.AnalyzerTests<ReadOnlyParameterMutation
     }
 
     [Test]
+    public async Task ReadOnly_true_primary_parameter_simple_assignment_in_method_body()
+    {
+        await DefaultConfig.RunTestAsync("""
+            using Instrumental.Annotations;
+            class C([ReadOnly(true)] int p)
+            {
+                int M() => {|#1:p|} = 5;
+            }
+            """,
+            Diagnostic().WithLocation(1).WithMessage(
+                "Parameter 'p' is marked as readonly via [ReadOnly(true)] on the parameter declaration, but it is possibly mutated by '=' assignment"));
+    }
+
+    [Test]
+    public async Task ReadOnly_false_primary_parameter_simple_assignment_in_method_body_allowed()
+    {
+        await DefaultConfig.RunTestAsync("""
+            using Instrumental.Annotations;
+            class C([ReadOnly(false)] int p)
+            {
+                int M() => p = 5;
+            }
+            """);
+    }
+
+    [Test]
     [Arguments("+=")]
     [Arguments("-=")]
     [Arguments("*=")]

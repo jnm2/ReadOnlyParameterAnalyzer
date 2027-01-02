@@ -196,7 +196,7 @@ public sealed class ReadOnlyParameterMutationAnalyzer : DiagnosticAnalyzer
         foreach (var attribute in symbol.GetAttributes())
         {
             if (ReadOnlyParameterMutationFacts.IsReadOnlyParameterAttribute(attribute)
-                && (attribute.ConstructorArguments.IsEmpty || attribute.ConstructorArguments[0].Value is false))
+                && (attribute.ConstructorArguments.IsEmpty || attribute.ConstructorArguments[0].Value is not false))
             {
                 applicationSyntaxReference = attribute.ApplicationSyntaxReference;
                 return true;
