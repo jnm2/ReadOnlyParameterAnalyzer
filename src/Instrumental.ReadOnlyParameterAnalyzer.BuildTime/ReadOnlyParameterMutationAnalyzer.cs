@@ -36,9 +36,11 @@ public sealed class ReadOnlyParameterMutationAnalyzer : DiagnosticAnalyzer
     {
         switch (context.Operation)
         {
-            case IAssignmentOperation assignmentOperation:
+            // Anonymous object members, query clauses, and named attribute arguments also appear as assignments, but
+            // they have no assignment syntax and only ever initialize a member of a new object.
+            case IAssignmentOperation { Syntax: AssignmentExpressionSyntax assignmentSyntax } assignmentOperation:
                 var isRefAssignment = assignmentOperation is ISimpleAssignmentOperation { IsRef: true };
-                var operatorText = isRefAssignment ? "= ref" : ((AssignmentExpressionSyntax)assignmentOperation.Syntax).OperatorToken.ValueText;
+                var operatorText = isRefAssignment ? "= ref" : assignmentSyntax.OperatorToken.ValueText;
                 AnalyzeMutationTarget(
                     context,
                     assignmentOperation.Target,
