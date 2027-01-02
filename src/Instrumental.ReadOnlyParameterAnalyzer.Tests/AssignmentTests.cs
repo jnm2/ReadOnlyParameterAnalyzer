@@ -1623,4 +1623,44 @@ public class AssignmentTests : Framework.AnalyzerTests<ReadOnlyParameterMutation
             ref struct S { public ref int MutableRefFieldInStruct; }
             """);
     }
+
+    [Test]
+    public async Task ReadOnly_parameter_in_anonymous_object_member_allowed()
+    {
+        await DefaultConfig.RunTestAsync("""
+            using Instrumental.Annotations;
+            class C
+            {
+                object M([ReadOnly] int p) => new { p, Next = p + 1 };
+            }
+            """);
+    }
+
+    [Test]
+    public async Task ReadOnly_parameter_in_query_with_let_clause_allowed()
+    {
+        await DefaultConfig.RunTestAsync("""
+            using Instrumental.Annotations;
+            using System.Collections.Generic;
+            using System.Linq;
+            class C
+            {
+                IEnumerable<int> M([ReadOnly] int[] p) => from x in p let next = x + 1 select x * next;
+            }
+            """);
+    }
+
+    [Test]
+    public async Task ReadOnly_parameter_of_method_with_named_attribute_argument_allowed()
+    {
+        await DefaultConfig.RunTestAsync("""
+            using Instrumental.Annotations;
+            using System;
+            class C
+            {
+                [Obsolete("Use another method.", DiagnosticId = "C0001")]
+                void M([ReadOnly] int p) { }
+            }
+            """);
+    }
 }
